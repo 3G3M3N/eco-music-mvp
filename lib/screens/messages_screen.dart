@@ -117,9 +117,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
         // Top Segmented Bar for Sosyal Hub
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: const BoxDecoration(
-            color: EcoColors.bg,
-            border: Border(bottom: BorderSide(color: EcoColors.border)),
+          decoration: BoxDecoration(
+            color: EcoColors.surface.withValues(alpha: 0.6),
+            border: const Border(bottom: BorderSide(color: EcoColors.border)),
           ),
           child: Center(
             child: ConstrainedBox(
@@ -128,7 +128,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 height: 40,
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: EcoColors.surface,
+                  color: EcoColors.bg.withValues(alpha: 0.75),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: EcoColors.border),
                 ),
@@ -303,8 +303,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   height: 40,
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: EcoColors.bg,
+                      backgroundColor: EcoColors.accent,
+                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -386,7 +386,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   Widget _buildPartnerList(List<AppUser> partners, AppUser? activePartner) {
     final timeFmt = DateFormat('HH:mm');
     return Container(
-      color: EcoColors.bg,
+      color: Colors.transparent,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
         itemCount: partners.length,

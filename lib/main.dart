@@ -121,9 +121,16 @@ class _MainShellState extends State<MainShell> {
             child: Container(
               height: 54,
               padding: const EdgeInsets.symmetric(horizontal: 18),
-              decoration: const BoxDecoration(
-                color: EcoColors.bg,
-                border: Border(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFF140929),
+                    EcoColors.bg.withValues(alpha: 0.96),
+                  ],
+                ),
+                border: const Border(
                   bottom: BorderSide(color: EcoColors.border),
                 ),
               ),
@@ -139,6 +146,7 @@ class _MainShellState extends State<MainShell> {
                           child: const EcoBrandLockup(
                             markSize: 28,
                             fontSize: 21,
+                            showGlow: true,
                           ),
                         ),
                         const Spacer(),
@@ -161,7 +169,6 @@ class _MainShellState extends State<MainShell> {
                               ),
                             ),
                           ),
-                        // Quick Find Friends button in Top Bar
                         IconButton(
                           tooltip: 'Müzisyen Ara & Arkadaş Ekle',
                           visualDensity: VisualDensity.compact,
@@ -177,9 +184,9 @@ class _MainShellState extends State<MainShell> {
                               ),
                             ),
                             child: const Icon(
-                              Icons.person_search_outlined,
-                              color: EcoColors.textSecondary,
-                              size: 20,
+                              Icons.search_rounded,
+                              color: EcoColors.accentLavender,
+                              size: 21,
                             ),
                           ),
                         ),
@@ -199,8 +206,17 @@ class _MainShellState extends State<MainShell> {
                                 color: _selectedIndex == 3
                                     ? EcoColors.accentBright
                                     : EcoColors.borderStrong,
-                                width: 1.5,
+                                width: 1.6,
                               ),
+                              boxShadow: _selectedIndex == 3
+                                  ? [
+                                      BoxShadow(
+                                        color: EcoColors.accent
+                                            .withValues(alpha: 0.45),
+                                        blurRadius: 8,
+                                      ),
+                                    ]
+                                  : null,
                             ),
                             child: UserAvatar(
                               user: me,
@@ -216,17 +232,26 @@ class _MainShellState extends State<MainShell> {
               ),
             ),
           ),
-          body: Column(
-            children: [
-              Expanded(child: pages[_selectedIndex]),
-              _buildSlimMiniPlayerBar(),
-            ],
+          body: QordAmbientBackdrop(
+            child: Column(
+              children: [
+                Expanded(child: pages[_selectedIndex]),
+                _buildSlimMiniPlayerBar(),
+              ],
+            ),
           ),
           bottomNavigationBar: Container(
-            height: 54,
-            decoration: const BoxDecoration(
-              color: Color(0xFF08090E),
-              border: Border(top: BorderSide(color: EcoColors.border)),
+            height: 56,
+            decoration: BoxDecoration(
+              color: const Color(0xFF0C071A),
+              border: const Border(top: BorderSide(color: EcoColors.border)),
+              boxShadow: [
+                BoxShadow(
+                  color: EcoColors.accentDeep.withValues(alpha: 0.25),
+                  blurRadius: 20,
+                  offset: const Offset(0, -4),
+                ),
+              ],
             ),
             child: SafeArea(
               top: false,
@@ -238,27 +263,23 @@ class _MainShellState extends State<MainShell> {
                     children: [
                       _buildSlimNavItem(
                         index: 0,
-                        icon: Icons.home_outlined,
-                        activeIcon: Icons.home_rounded,
+                        iconType: QordIconType.feed,
                         label: 'Akış',
                       ),
                       _buildSlimNavItem(
                         index: 1,
-                        icon: Icons.add_circle_outline_rounded,
-                        activeIcon: Icons.add_circle_rounded,
+                        iconType: QordIconType.upload,
                         label: 'Paylaş',
                       ),
                       _buildSlimNavItem(
                         index: 2,
-                        icon: Icons.people_outline_rounded,
-                        activeIcon: Icons.people_rounded,
+                        iconType: QordIconType.social,
                         label: 'Sosyal',
                         badgeCount: pendingRequests,
                       ),
                       _buildSlimNavItem(
                         index: 3,
-                        icon: Icons.person_outline_rounded,
-                        activeIcon: Icons.person_rounded,
+                        iconType: QordIconType.profile,
                         label: 'Profil',
                         onTapOverride: () {
                           setState(() {
@@ -280,8 +301,7 @@ class _MainShellState extends State<MainShell> {
 
   Widget _buildSlimNavItem({
     required int index,
-    required IconData icon,
-    required IconData activeIcon,
+    required QordIconType iconType,
     required String label,
     int badgeCount = 0,
     VoidCallback? onTapOverride,
@@ -293,6 +313,24 @@ class _MainShellState extends State<MainShell> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: isSelected ? 22 : 0,
+              height: 2.5,
+              margin: const EdgeInsets.only(bottom: 4),
+              decoration: BoxDecoration(
+                color: EcoColors.accentBright,
+                borderRadius: BorderRadius.circular(2),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: EcoColors.accentBright.withValues(alpha: 0.7),
+                          blurRadius: 6,
+                        ),
+                      ]
+                    : null,
+              ),
+            ),
             Badge(
               isLabelVisible: badgeCount > 0,
               backgroundColor: EcoColors.rose,
@@ -303,10 +341,13 @@ class _MainShellState extends State<MainShell> {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              child: Icon(
-                isSelected ? activeIcon : icon,
+              child: QordVectorIcon(
+                type: iconType,
                 size: 21,
-                color: isSelected ? Colors.white : EcoColors.textMuted,
+                color: isSelected
+                    ? EcoColors.accentLavender
+                    : EcoColors.textMuted,
+                filled: isSelected,
               ),
             ),
             const SizedBox(height: 2),
@@ -338,16 +379,16 @@ class _MainShellState extends State<MainShell> {
         final progress = audio.progressForTrack(activeTrack);
 
         return Container(
-          height: 48,
+          height: 50,
           decoration: const BoxDecoration(
-            color: EcoColors.surface,
-            border: Border(top: BorderSide(color: EcoColors.border)),
+            color: EcoColors.surfaceElevated,
+            border: Border(top: BorderSide(color: EcoColors.borderStrong)),
           ),
           child: Column(
             children: [
               LinearProgressIndicator(
                 value: progress,
-                minHeight: 2,
+                minHeight: 2.5,
                 backgroundColor: Colors.transparent,
                 valueColor:
                     const AlwaysStoppedAnimation(EcoColors.accentBright),
@@ -360,18 +401,18 @@ class _MainShellState extends State<MainShell> {
                       GestureDetector(
                         onTap: () => audio.togglePlay(activeTrack),
                         child: Container(
-                          width: 28,
-                          height: 28,
+                          width: 30,
+                          height: 30,
                           decoration: const BoxDecoration(
-                            color: Colors.white,
+                            gradient: EcoColors.brandGradient,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             audio.isPlaying
                                 ? Icons.pause_rounded
                                 : Icons.play_arrow_rounded,
-                            color: EcoColors.bg,
-                            size: 17,
+                            color: Colors.white,
+                            size: 18,
                           ),
                         ),
                       ),
@@ -391,7 +432,7 @@ class _MainShellState extends State<MainShell> {
                       Text(
                         '${AudioEngine.formatDuration(audio.currentSecondInt)} / ${AudioEngine.formatDuration(activeTrack.durationSec)}',
                         style: const TextStyle(
-                          color: EcoColors.textMuted,
+                          color: EcoColors.accentLavender,
                           fontSize: 11,
                           fontFeatures: [FontFeature.tabularFigures()],
                         ),

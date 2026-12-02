@@ -3,6 +3,7 @@ import 'package:video_player/video_player.dart';
 import '../models/models.dart';
 import '../services/app_state.dart';
 import '../services/audio_engine.dart';
+import '../widgets/eco_brand.dart';
 import '../widgets/interactive_waveform.dart';
 import '../widgets/report_dialog.dart';
 import '../widgets/social_video_embed.dart';
@@ -27,13 +28,13 @@ class FeedScreen extends StatelessWidget {
 
     return Column(
       children: [
-        // Refined Studio Filter Bar
+        // Deep Purple Studio Filter Bar
         Container(
           height: 50,
           decoration: BoxDecoration(
-            color: const Color(0xFF050507),
-            border: Border(
-              bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+            color: EcoColors.surface.withValues(alpha: 0.65),
+            border: const Border(
+              bottom: BorderSide(color: EcoColors.border),
             ),
           ),
           child: Center(
@@ -54,23 +55,32 @@ class FeedScreen extends StatelessWidget {
                       duration: const Duration(milliseconds: 160),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
+                        gradient: isSelected ? EcoColors.brandGradient : null,
                         color: isSelected
-                            ? Colors.white
-                            : const Color(0xFF101218),
+                            ? null
+                            : EcoColors.surfaceElevated.withValues(alpha: 0.75),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: isSelected
-                              ? Colors.white
-                              : Colors.white.withValues(alpha: 0.07),
+                              ? EcoColors.accentLavender.withValues(alpha: 0.5)
+                              : EcoColors.border,
                         ),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: EcoColors.accent.withValues(alpha: 0.4),
+                                  blurRadius: 10,
+                                ),
+                              ]
+                            : null,
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         genre,
                         style: TextStyle(
                           color: isSelected
-                              ? const Color(0xFF050507)
-                              : Colors.white60,
+                              ? Colors.white
+                              : EcoColors.textSecondary,
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
                           fontSize: 12,
@@ -96,19 +106,27 @@ class FeedScreen extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 60,
-                            height: 60,
+                            width: 64,
+                            height: 64,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0E1016),
-                              borderRadius: BorderRadius.circular(18),
+                              gradient: EcoColors.cardSurfaceGradient,
+                              borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.07),
+                                color: EcoColors.borderStrong,
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: EcoColors.accent.withValues(alpha: 0.25),
+                                  blurRadius: 20,
+                                ),
+                              ],
                             ),
-                            child: const Icon(
-                              Icons.graphic_eq_rounded,
-                              color: Colors.white54,
-                              size: 26,
+                            alignment: Alignment.center,
+                            child: const QordVectorIcon(
+                              type: QordIconType.feed,
+                              size: 28,
+                              color: EcoColors.accentLavender,
+                              filled: true,
                             ),
                           ),
                           const SizedBox(height: 18),
@@ -126,7 +144,7 @@ class FeedScreen extends StatelessWidget {
                             'İlk cover performansını, YouTube / TikTok videosunu veya orijinal demonu paylaşarak sahneyi başlat.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Colors.white38,
+                              color: EcoColors.textSecondary,
                               fontSize: 13,
                               height: 1.45,
                             ),
@@ -134,16 +152,16 @@ class FeedScreen extends StatelessWidget {
                           if (onGoToUpload != null) ...[
                             const SizedBox(height: 22),
                             SizedBox(
-                              height: 40,
+                              height: 42,
                               child: FilledButton.icon(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFF050507),
+                                  backgroundColor: EcoColors.accent,
+                                  foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
+                                    horizontal: 22,
                                   ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
                                 onPressed: onGoToUpload,
@@ -324,18 +342,21 @@ class _StudioFeedCardState extends State<_StudioFeedCard> {
 
         return Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0B0C10),
+            gradient: EcoColors.cardSurfaceGradient,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: isPlaying
-                  ? Colors.white.withValues(alpha: 0.18)
-                  : Colors.white.withValues(alpha: 0.07),
+                  ? EcoColors.accentBright.withValues(alpha: 0.65)
+                  : EcoColors.border,
+              width: isPlaying ? 1.2 : 1.0,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
+                color: isPlaying
+                    ? EcoColors.accent.withValues(alpha: 0.28)
+                    : EcoColors.accentDeep.withValues(alpha: 0.18),
+                blurRadius: 28,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
@@ -423,22 +444,26 @@ class _StudioFeedCardState extends State<_StudioFeedCard> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
+                            gradient: isFollowing
+                                ? null
+                                : EcoColors.brandGradient,
                             color: isFollowing
-                                ? Colors.white.withValues(alpha: 0.06)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            border: isFollowing
-                                ? Border.all(
-                                    color: Colors.white.withValues(alpha: 0.1),
-                                  )
+                                ? EcoColors.surfaceElevated
                                 : null,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: isFollowing
+                                  ? EcoColors.border
+                                  : EcoColors.accentLavender
+                                      .withValues(alpha: 0.4),
+                            ),
                           ),
                           child: Text(
                             isFollowing ? 'Takipte' : 'Takip Et',
                             style: TextStyle(
                               color: isFollowing
-                                  ? Colors.white70
-                                  : const Color(0xFF050507),
+                                  ? EcoColors.textSecondary
+                                  : Colors.white,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -915,19 +940,19 @@ class _StudioFeedCardState extends State<_StudioFeedCard> {
                             vertical: 7,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: EcoColors.accent.withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.09),
+                              color: EcoColors.borderStrong,
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: const [
-                              Icon(
-                                Icons.handshake_outlined,
-                                size: 14,
-                                color: Colors.white,
+                              QordVectorIcon(
+                                type: QordIconType.collab,
+                                size: 15,
+                                color: EcoColors.accentLavender,
                               ),
                               SizedBox(width: 6),
                               Text(

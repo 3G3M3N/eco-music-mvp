@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/app_state.dart';
+import '../widgets/eco_brand.dart';
 import '../widgets/report_dialog.dart';
 
 class UploadScreen extends StatefulWidget {
@@ -199,13 +200,20 @@ class _UploadScreenState extends State<UploadScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 540),
             child: Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: const Color(0xFF0E0F14),
-                borderRadius: BorderRadius.circular(18),
+                gradient: EcoColors.cardSurfaceGradient,
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: EcoColors.borderStrong,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: EcoColors.accentDeep.withValues(alpha: 0.28),
+                    blurRadius: 28,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
