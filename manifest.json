@@ -1,0 +1,23 @@
+{
+    "name": "Qord — Bağımsız Müzik, Cover & İş Birliği",
+    "short_name": "Qord",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#06040A",
+    "theme_color": "#5B21B6",
+    "description": "Bağımsız müzisyenler için demo, cover, video ve iş birliği platformu.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
