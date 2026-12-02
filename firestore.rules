@@ -71,5 +71,8 @@ service cloud.firestore {
     match /eco_blocks/{docId} {
       allow read, write: if true;
     }
+    match /eco_friends/{docId} {
+      allow read, write: if true;
+    }
   }
 }

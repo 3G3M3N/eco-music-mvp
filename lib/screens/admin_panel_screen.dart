@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../services/app_state.dart';
+import '../widgets/eco_brand.dart';
 
 /// Bağımsız (Ayrı Açılan) Admin Moderasyon Konsolu
 class AdminPanelScreen extends StatefulWidget {
@@ -53,13 +54,13 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             elevation: 0,
             title: Row(
               children: const [
-                Icon(Icons.shield_outlined, color: Color(0xFFFBBF24), size: 19),
-                SizedBox(width: 8),
+                EcoBrandLockup(markSize: 22, fontSize: 17),
+                SizedBox(width: 10),
                 Text(
-                  'eco. Yönetici & Moderasyon Konsolu',
+                  'Moderasyon',
                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
+                    color: Color(0xFFFBBF24),
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

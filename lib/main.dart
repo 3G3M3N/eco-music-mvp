@@ -8,6 +8,7 @@ import 'screens/myspace_profile_screen.dart';
 import 'screens/upload_screen.dart';
 import 'services/app_state.dart';
 import 'services/audio_engine.dart';
+import 'widgets/eco_brand.dart';
 import 'widgets/report_dialog.dart';
 
 void main() async {
@@ -24,19 +25,10 @@ class EcoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'eco.',
+      title: 'eco. — Bağımsız Müzik & İş Birliği',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF050507),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF8B5CF6),
-          secondary: Color(0xFF10B981),
-          surface: Color(0xFF0B0C10),
-        ),
-        useMaterial3: true,
-      ),
+      darkTheme: EcoTheme.buildDarkTheme(),
       routes: {
         '/admin': (ctx) => AdminPanelScreen(appState: appState),
       },
@@ -54,7 +46,7 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _selectedIndex = 0; // 0: Keşfet, 1: Paylaş, 2: Mesajlar, 3: Oda (Profil)
+  int _selectedIndex = 0; // 0: Akış, 1: Paylaş, 2: Sosyal, 3: Profil
   String? _viewedProfileUserId;
   String? _chatPartnerId;
   String? _chatReferenceTrackId;
@@ -92,6 +84,7 @@ class _MainShellState extends State<MainShell> {
         }
 
         final activeProfileId = _viewedProfileUserId ?? me.id;
+        final pendingRequests = widget.appState.pendingFriendRequestCount;
 
         final pages = [
           FeedScreen(
@@ -122,54 +115,36 @@ class _MainShellState extends State<MainShell> {
         ];
 
         return Scaffold(
-          backgroundColor: const Color(0xFF050507),
+          backgroundColor: EcoColors.bg,
           appBar: PreferredSize(
-            preferredSize: const Size.fromHeight(52),
+            preferredSize: const Size.fromHeight(54),
             child: Container(
-              height: 52,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: BoxDecoration(
-                color: const Color(0xFF050507),
+              height: 54,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: const BoxDecoration(
+                color: EcoColors.bg,
                 border: Border(
-                  bottom: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.06),
-                  ),
+                  bottom: BorderSide(color: EcoColors.border),
                 ),
               ),
               child: SafeArea(
                 bottom: false,
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
+                    constraints: const BoxConstraints(maxWidth: 720),
                     child: Row(
                       children: [
-                        Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.graphic_eq_rounded,
-                            color: Color(0xFF050507),
-                            size: 16,
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        const Text(
-                          'eco.',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 20,
-                            letterSpacing: -0.7,
+                        GestureDetector(
+                          onTap: () => setState(() => _selectedIndex = 0),
+                          child: const EcoBrandLockup(
+                            markSize: 28,
+                            fontSize: 21,
                           ),
                         ),
                         const Spacer(),
                         if (me.isAdmin)
                           Padding(
-                            padding: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.only(right: 10),
                             child: TextButton.icon(
                               style: TextButton.styleFrom(
                                 foregroundColor: const Color(0xFFFBBF24),
@@ -186,6 +161,29 @@ class _MainShellState extends State<MainShell> {
                               ),
                             ),
                           ),
+                        // Quick Find Friends button in Top Bar
+                        IconButton(
+                          tooltip: 'Müzisyen Ara & Arkadaş Ekle',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => setState(() => _selectedIndex = 2),
+                          icon: Badge(
+                            isLabelVisible: pendingRequests > 0,
+                            backgroundColor: EcoColors.rose,
+                            label: Text(
+                              '$pendingRequests',
+                              style: const TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.person_search_outlined,
+                              color: EcoColors.textSecondary,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
                         GestureDetector(
                           onTap: () {
                             setState(() {
@@ -193,10 +191,22 @@ class _MainShellState extends State<MainShell> {
                               _selectedIndex = 3;
                             });
                           },
-                          child: UserAvatar(
-                            user: me,
-                            appState: widget.appState,
-                            radius: 15,
+                          child: Container(
+                            padding: const EdgeInsets.all(1.5),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: _selectedIndex == 3
+                                    ? EcoColors.accentBright
+                                    : EcoColors.borderStrong,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: UserAvatar(
+                              user: me,
+                              appState: widget.appState,
+                              radius: 14,
+                            ),
                           ),
                         ),
                       ],
@@ -213,18 +223,16 @@ class _MainShellState extends State<MainShell> {
             ],
           ),
           bottomNavigationBar: Container(
-            height: 52,
-            decoration: BoxDecoration(
-              color: const Color(0xFF08090D),
-              border: Border(
-                top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
-              ),
+            height: 54,
+            decoration: const BoxDecoration(
+              color: Color(0xFF08090E),
+              border: Border(top: BorderSide(color: EcoColors.border)),
             ),
             child: SafeArea(
               top: false,
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
+                  constraints: const BoxConstraints(maxWidth: 500),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -236,15 +244,16 @@ class _MainShellState extends State<MainShell> {
                       ),
                       _buildSlimNavItem(
                         index: 1,
-                        icon: Icons.add_box_outlined,
-                        activeIcon: Icons.add_box_rounded,
+                        icon: Icons.add_circle_outline_rounded,
+                        activeIcon: Icons.add_circle_rounded,
                         label: 'Paylaş',
                       ),
                       _buildSlimNavItem(
                         index: 2,
-                        icon: Icons.chat_bubble_outline_rounded,
-                        activeIcon: Icons.chat_bubble_rounded,
-                        label: 'Mesajlar',
+                        icon: Icons.people_outline_rounded,
+                        activeIcon: Icons.people_rounded,
+                        label: 'Sosyal',
+                        badgeCount: pendingRequests,
                       ),
                       _buildSlimNavItem(
                         index: 3,
@@ -274,6 +283,7 @@ class _MainShellState extends State<MainShell> {
     required IconData icon,
     required IconData activeIcon,
     required String label,
+    int badgeCount = 0,
     VoidCallback? onTapOverride,
   }) {
     final isSelected = _selectedIndex == index;
@@ -283,16 +293,27 @@ class _MainShellState extends State<MainShell> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              isSelected ? activeIcon : icon,
-              size: 20,
-              color: isSelected ? Colors.white : Colors.white38,
+            Badge(
+              isLabelVisible: badgeCount > 0,
+              backgroundColor: EcoColors.rose,
+              label: Text(
+                '$badgeCount',
+                style: const TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              child: Icon(
+                isSelected ? activeIcon : icon,
+                size: 21,
+                color: isSelected ? Colors.white : EcoColors.textMuted,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white38,
+                color: isSelected ? Colors.white : EcoColors.textMuted,
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -317,12 +338,10 @@ class _MainShellState extends State<MainShell> {
         final progress = audio.progressForTrack(activeTrack);
 
         return Container(
-          height: 46,
-          decoration: BoxDecoration(
-            color: const Color(0xFF0E0F15),
-            border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
-            ),
+          height: 48,
+          decoration: const BoxDecoration(
+            color: EcoColors.surface,
+            border: Border(top: BorderSide(color: EcoColors.border)),
           ),
           child: Column(
             children: [
@@ -330,41 +349,51 @@ class _MainShellState extends State<MainShell> {
                 value: progress,
                 minHeight: 2,
                 backgroundColor: Colors.transparent,
-                valueColor: const AlwaysStoppedAnimation(Color(0xFF8B5CF6)),
+                valueColor:
+                    const AlwaysStoppedAnimation(EcoColors.accentBright),
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(
                     children: [
                       GestureDetector(
                         onTap: () => audio.togglePlay(activeTrack),
-                        child: Icon(
-                          audio.isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          color: Colors.white,
-                          size: 22,
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            audio.isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            color: EcoColors.bg,
+                            size: 17,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          '${activeTrack.title}  •  ${artist?.displayName ?? ""}',
+                          '${activeTrack.title}  ·  ${artist?.displayName ?? ""}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
-                            fontSize: 12,
+                            fontSize: 12.5,
                           ),
                         ),
                       ),
                       Text(
                         '${AudioEngine.formatDuration(audio.currentSecondInt)} / ${AudioEngine.formatDuration(activeTrack.durationSec)}',
                         style: const TextStyle(
-                          color: Colors.white38,
+                          color: EcoColors.textMuted,
                           fontSize: 11,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],

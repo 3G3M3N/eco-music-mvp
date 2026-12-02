@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:myspace_music/models/models.dart';
 import 'package:myspace_music/services/app_state.dart';
 import 'package:myspace_music/widgets/social_video_embed.dart';
 
@@ -81,6 +82,27 @@ void main() {
       appState.isEarlySupporterOf(followerId: user2.id, artistId: user1.id),
       isTrue,
     );
+
+    // 3.5 Arkadaşlık ve Arama Sistemi: Arkadaş olmadan sohbet listesi boş olmalı
+    expect(appState.activeConversationPartners, isEmpty);
+    expect(appState.searchUsers('kaan').length, 1);
+    expect(appState.searchUsers('', styleFilter: 'Alternatif Rock').length, 1);
+
+    // Selin -> Kaan'a arkadaşlık isteği gönderir
+    await appState.sendFriendRequest(user1.id);
+    expect(appState.friendStatusWith(user1.id), FriendStatus.outgoingPending);
+
+    // Kaan giriş yapar, gelen isteği görür ve kabul eder
+    await appState.signOut();
+    await appState.signInWithEmail(email: 'kaan@eco.fm', password: 'password123');
+    expect(appState.pendingFriendRequestCount, 1);
+    await appState.acceptFriendRequest(user2.id);
+    expect(appState.friendStatusWith(user2.id), FriendStatus.friends);
+    expect(appState.activeConversationPartners.any((u) => u.id == user2.id), isTrue);
+
+    // Selin hesabına geri dönüp yorum + rapor testine devam et
+    await appState.signOut();
+    await appState.signInWithEmail(email: 'selin@eco.fm', password: 'password123');
 
     // 4. 0:24 saniyesine nokta atışı yorum bırakma
     await appState.addTimestampedComment(

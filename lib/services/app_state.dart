@@ -31,6 +31,7 @@ class AppState extends ChangeNotifier {
   static const String _colMessages = 'eco_messages';
   static const String _colReports = 'eco_reports';
   static const String _colBlocks = 'eco_blocks';
+  static const String _colFriends = 'eco_friends';
 
   final AudioEngine audioEngine = AudioEngine();
 
@@ -47,6 +48,7 @@ class AppState extends ChangeNotifier {
   final List<DirectMessage> _messages = [];
   final List<ContentReport> _reports = [];
   final List<UserBlock> _blocks = [];
+  final List<FriendConnection> _friends = [];
 
   final Map<String, String> _credentials = {};
 
@@ -150,6 +152,9 @@ class AppState extends ChangeNotifier {
       }
       for (final c in _comments) {
         await db.collection(_colComments).doc(c.id).set(c.toMap(), SetOptions(merge: true));
+      }
+      for (final f in _friends) {
+        await db.collection(_colFriends).doc(f.id).set(f.toMap(), SetOptions(merge: true));
       }
     } catch (_) {}
 
@@ -266,6 +271,19 @@ class AppState extends ChangeNotifier {
         notifyListeners();
       }),
     );
+
+    _firestoreSubs.add(
+      db.collection(_colFriends).snapshots().listen((snap) {
+        final remoteFriends = snap.docs
+            .map((doc) => FriendConnection.fromMap(doc.data()))
+            .toList();
+        _friends
+          ..clear()
+          ..addAll(remoteFriends);
+        _persistState();
+        notifyListeners();
+      }),
+    );
   }
 
   Future<void> _loadPersistedState() async {
@@ -303,6 +321,10 @@ class AppState extends ChangeNotifier {
         ..clear()
         ..addAll((decoded['blocks'] as List? ?? const [])
             .map((e) => UserBlock.fromMap(Map<String, dynamic>.from(e))));
+      _friends
+        ..clear()
+        ..addAll((decoded['friends'] as List? ?? const [])
+            .map((e) => FriendConnection.fromMap(Map<String, dynamic>.from(e))));
 
       final creds = decoded['credentials'] as Map<String, dynamic>?;
       if (creds != null) {
@@ -356,6 +378,7 @@ class AppState extends ChangeNotifier {
         'messages': _messages.map((m) => m.toMap()).toList(),
         'reports': _reports.map((r) => r.toMap()).toList(),
         'blocks': _blocks.map((b) => b.toMap()).toList(),
+        'friends': _friends.map((f) => f.toMap()).toList(),
         'credentials': _credentials,
         'avatars_b64': avatarsB64,
         'covers_b64': coversB64,
@@ -1046,15 +1069,192 @@ class AppState extends ChangeNotifier {
   }
 
   // ===========================================================================
-  // DM & COLLAB
+  // SOCIAL: FRIENDS SYSTEM, USER SEARCH & FRIENDS-ONLY DM / COLLAB
   // ===========================================================================
 
+  FriendStatus friendStatusWith(String otherUserId) {
+    final me = _currentUser;
+    if (me == null || me.id == otherUserId) return FriendStatus.none;
+    final pid = FriendConnection.pairId(me.id, otherUserId);
+    for (final f in _friends) {
+      if (f.id == pid) {
+        if (f.isAccepted) return FriendStatus.friends;
+        if (f.requesterId == me.id) return FriendStatus.outgoingPending;
+        return FriendStatus.incomingPending;
+      }
+    }
+    return FriendStatus.none;
+  }
+
+  List<AppUser> get friends {
+    final me = _currentUser;
+    if (me == null) return [];
+    final blocked = blockedUserIds;
+    final ids = <String>[];
+    for (final f in _friends) {
+      if (f.isAccepted && f.involves(me.id)) {
+        final other = f.otherUserId(me.id);
+        if (!blocked.contains(other)) {
+          ids.add(other);
+        }
+      }
+    }
+    return ids
+        .map(getUserById)
+        .whereType<AppUser>()
+        .where((u) => !u.isSuspended)
+        .toList();
+  }
+
+  List<FriendConnection> get incomingFriendRequests {
+    final me = _currentUser;
+    if (me == null) return [];
+    final blocked = blockedUserIds;
+    return _friends
+        .where((f) =>
+            f.isPending &&
+            f.receiverId == me.id &&
+            !blocked.contains(f.requesterId))
+        .toList();
+  }
+
+  List<FriendConnection> get outgoingFriendRequests {
+    final me = _currentUser;
+    if (me == null) return [];
+    final blocked = blockedUserIds;
+    return _friends
+        .where((f) =>
+            f.isPending &&
+            f.requesterId == me.id &&
+            !blocked.contains(f.receiverId))
+        .toList();
+  }
+
+  int get pendingFriendRequestCount => incomingFriendRequests.length;
+
+  Future<void> sendFriendRequest(String targetUserId) async {
+    final me = _currentUser;
+    if (me == null || me.id == targetUserId) return;
+
+    final pid = FriendConnection.pairId(me.id, targetUserId);
+    final idx = _friends.indexWhere((f) => f.id == pid);
+
+    if (idx >= 0) {
+      final existing = _friends[idx];
+      // If the other person already sent us a request, accept immediately!
+      if (existing.isPending && existing.receiverId == me.id) {
+        await acceptFriendRequest(targetUserId);
+      }
+      return;
+    }
+
+    final conn = FriendConnection(
+      id: pid,
+      requesterId: me.id,
+      receiverId: targetUserId,
+      status: 'pending',
+      createdAt: DateTime.now(),
+    );
+    _friends.add(conn);
+
+    if (_firebaseAvailable) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(_colFriends)
+            .doc(conn.id)
+            .set(conn.toMap());
+      } catch (_) {}
+    }
+
+    await _persistState();
+    notifyListeners();
+  }
+
+  Future<void> acceptFriendRequest(String requesterId) async {
+    final me = _currentUser;
+    if (me == null) return;
+    final pid = FriendConnection.pairId(me.id, requesterId);
+    final idx = _friends.indexWhere((f) => f.id == pid);
+    if (idx < 0) return;
+
+    final updated = _friends[idx].copyWith(status: 'accepted');
+    _friends[idx] = updated;
+
+    if (_firebaseAvailable) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(_colFriends)
+            .doc(pid)
+            .update({'status': 'accepted'});
+      } catch (_) {}
+    }
+
+    await _persistState();
+    notifyListeners();
+  }
+
+  Future<void> removeOrCancelFriend(String otherUserId) async {
+    final me = _currentUser;
+    if (me == null) return;
+    final pid = FriendConnection.pairId(me.id, otherUserId);
+    _friends.removeWhere((f) => f.id == pid);
+
+    if (_firebaseAvailable) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(_colFriends)
+            .doc(pid)
+            .delete();
+      } catch (_) {}
+    }
+
+    await _persistState();
+    notifyListeners();
+  }
+
+  /// Arkadaş eklemek ve müzisyen keşfetmek için canlı arama (@kullanıcı adı, ad, müzik türü veya rol)
+  List<AppUser> searchUsers(String query, {String? styleFilter}) {
+    final me = _currentUser;
+    final blocked = blockedUserIds;
+    final q = query.trim().toLowerCase().replaceAll('@', '');
+
+    return _users.where((u) {
+      if (me != null && u.id == me.id) return false;
+      if (blocked.contains(u.id)) return false;
+      if (u.isSuspended || u.isAdmin) return false;
+
+      if (styleFilter != null && styleFilter != 'Tümü') {
+        final sf = styleFilter.toLowerCase();
+        final matchesStyle = u.combinedTags.any((t) => t.toLowerCase() == sf);
+        if (!matchesStyle) return false;
+      }
+
+      if (q.isEmpty) return true;
+      return u.username.toLowerCase().contains(q) ||
+          u.displayName.toLowerCase().contains(q) ||
+          u.combinedTags.any((t) => t.toLowerCase().contains(q));
+    }).toList();
+  }
+
+  /// Sohbetler listesinde YALNIZCA arkadaş eklediğin kişiler ve halihazırda
+  /// mesajlaştığın/collab başlattığın kişiler görünür.
   List<AppUser> get activeConversationPartners {
     final me = _currentUser;
     if (me == null) return [];
     final blocked = blockedUserIds;
     final partnerIds = <String>{};
 
+    // 1. Önce arkadaş olarak eklenen tüm kişiler
+    for (final f in _friends) {
+      if (f.isAccepted && f.involves(me.id)) {
+        final other = f.otherUserId(me.id);
+        if (!blocked.contains(other)) {
+          partnerIds.add(other);
+        }
+      }
+    }
+
+    // 2. Halihazırda mesaj/collab geçmişi olan kişiler
     for (final m in _messages) {
       if (m.senderId == me.id && !blocked.contains(m.receiverId)) {
         partnerIds.add(m.receiverId);
@@ -1063,16 +1263,25 @@ class AppState extends ChangeNotifier {
       }
     }
 
-    for (final u in _users) {
-      if (u.id != me.id &&
-          !blocked.contains(u.id) &&
-          !u.isSuspended &&
-          !u.isAdmin) {
-        partnerIds.add(u.id);
-      }
-    }
+    final partners = partnerIds
+        .map(getUserById)
+        .whereType<AppUser>()
+        .where((u) => !u.isSuspended)
+        .toList();
 
-    return partnerIds.map(getUserById).whereType<AppUser>().toList();
+    // Son mesaj tarihine göre sırala
+    partners.sort((a, b) {
+      final ma = messagesWithUser(a.id);
+      final mb = messagesWithUser(b.id);
+      if (ma.isEmpty && mb.isEmpty) {
+        return a.displayName.compareTo(b.displayName);
+      }
+      if (ma.isEmpty) return 1;
+      if (mb.isEmpty) return -1;
+      return mb.last.createdAt.compareTo(ma.last.createdAt);
+    });
+
+    return partners;
   }
 
   List<DirectMessage> messagesWithUser(String partnerId) {

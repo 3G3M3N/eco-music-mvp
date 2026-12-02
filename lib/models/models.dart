@@ -567,6 +567,70 @@ class UserBlock {
   }
 }
 
+enum FriendStatus { none, outgoingPending, incomingPending, friends }
+
+class FriendConnection {
+  final String id;
+  final String requesterId;
+  final String receiverId;
+  final String status; // 'pending' | 'accepted'
+  final DateTime createdAt;
+
+  const FriendConnection({
+    required this.id,
+    required this.requesterId,
+    required this.receiverId,
+    required this.status,
+    required this.createdAt,
+  });
+
+  bool get isAccepted => status == 'accepted';
+  bool get isPending => status == 'pending';
+
+  bool involves(String userId) => requesterId == userId || receiverId == userId;
+
+  String otherUserId(String myUserId) =>
+      requesterId == myUserId ? receiverId : requesterId;
+
+  static String pairId(String a, String b) {
+    final sorted = [a, b]..sort();
+    return '${sorted[0]}_${sorted[1]}';
+  }
+
+  FriendConnection copyWith({String? status}) {
+    return FriendConnection(
+      id: id,
+      requesterId: requesterId,
+      receiverId: receiverId,
+      status: status ?? this.status,
+      createdAt: createdAt,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'requester_id': requesterId,
+      'receiver_id': receiverId,
+      'status': status,
+      'created_at': createdAt.toIso8601String(),
+    };
+  }
+
+  factory FriendConnection.fromMap(Map<String, dynamic> map) {
+    final req = map['requester_id'] as String? ?? '';
+    final rec = map['receiver_id'] as String? ?? '';
+    return FriendConnection(
+      id: map['id'] as String? ?? pairId(req, rec),
+      requesterId: req,
+      receiverId: rec,
+      status: map['status'] as String? ?? 'pending',
+      createdAt:
+          DateTime.tryParse(map['created_at'] as String? ?? '') ?? DateTime.now(),
+    );
+  }
+}
+
 class MyspaceThemePreset {
   final String id;
   final String name;

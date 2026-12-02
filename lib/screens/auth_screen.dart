@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../services/app_state.dart';
+import '../widgets/eco_brand.dart';
 
 class AuthScreen extends StatefulWidget {
   final AppState appState;
@@ -131,53 +132,43 @@ class _AuthScreenState extends State<AuthScreen> {
         !_isLoading && (!_isSignUp || _acceptedTermsAndPrivacy);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF070709),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF8B5CF6),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.graphic_eq_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
+      backgroundColor: EcoColors.bg,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0, -0.55),
+            radius: 1.1,
+            colors: [
+              EcoColors.accent.withValues(alpha: 0.14),
+              EcoColors.bg,
+            ],
+          ),
+        ),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(
+                    child: EcoBrandLockup(
+                      markSize: 42,
+                      fontSize: 32,
+                      showGlow: true,
                     ),
-                    const SizedBox(width: 10),
-                    const Text(
-                      'eco.',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.8,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Bağımsız müzik, ham demolar ve iş birliği.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white38,
-                    fontSize: 13,
                   ),
-                ),
-                const SizedBox(height: 28),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Bağımsız müzik, cover performansları ve iş birliği.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: EcoColors.textSecondary,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
 
                 Container(
                   padding: const EdgeInsets.all(22),
@@ -549,7 +540,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                   ),
                 ],
-              ],
+                ],
+              ),
             ),
           ),
         ),

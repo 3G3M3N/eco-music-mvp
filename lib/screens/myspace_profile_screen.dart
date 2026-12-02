@@ -282,107 +282,173 @@ class MyspaceProfileScreen extends StatelessWidget {
                             ],
                           )
                         else
-                          Row(
-                            children: [
-                              Expanded(
-                                child: FilledButton(
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: isFollowing
-                                        ? Colors.white.withValues(alpha: 0.08)
-                                        : Colors.white,
-                                    foregroundColor: isFollowing
-                                        ? Colors.white
-                                        : Colors.black,
-                                    minimumSize: const Size(0, 38),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                          Builder(
+                            builder: (ctx) {
+                              final friendStatus =
+                                  appState.friendStatusWith(user.id);
+                              return Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  FilledButton(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: isFollowing
+                                          ? Colors.white.withValues(alpha: 0.08)
+                                          : Colors.white,
+                                      foregroundColor: isFollowing
+                                          ? Colors.white
+                                          : Colors.black,
+                                      minimumSize: const Size(0, 38),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 14),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
                                     ),
-                                  ),
-                                  onPressed: () =>
-                                      appState.toggleFollow(user.id),
-                                  child: Text(
-                                    isFollowing ? 'Takip Ediliyor' : 'Takip Et',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 12.5,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: FilledButton.tonalIcon(
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: themePreset.accentColor,
-                                    foregroundColor: Colors.white,
-                                    minimumSize: const Size(0, 38),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                  onPressed: () => onStartCollabChat(
-                                    user,
-                                    referenceTrack: pinnedTrack,
-                                  ),
-                                  icon: const Icon(
-                                    Icons.handshake_outlined,
-                                    size: 16,
-                                  ),
-                                  label: const Text(
-                                    'İş Birliği / Mesaj',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 12.5,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              PopupMenuButton<String>(
-                                icon: const Icon(
-                                  Icons.more_horiz_rounded,
-                                  color: Colors.white54,
-                                ),
-                                color: const Color(0xFF161821),
-                                onSelected: (val) async {
-                                  if (val == 'block') {
-                                    await appState.blockUser(user.id);
-                                    onBackToOwnProfile?.call();
-                                  } else if (val == 'report') {
-                                    await showReportContentDialog(
-                                      context: context,
-                                      appState: appState,
-                                      targetType: 'user',
-                                      targetId: user.id,
-                                      targetSummary: '@${user.username}',
-                                      targetOwnerId: user.id,
-                                    );
-                                  }
-                                },
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(
-                                    value: 'report',
+                                    onPressed: () =>
+                                        appState.toggleFollow(user.id),
                                     child: Text(
-                                      'Hesabı Bildir',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 13,
+                                      isFollowing ? 'Takipte' : 'Takip Et',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12.5,
                                       ),
                                     ),
                                   ),
-                                  PopupMenuItem(
-                                    value: 'block',
-                                    child: Text(
-                                      'Kullanıcıyı Engelle',
-                                      style: TextStyle(
-                                        color: Color(0xFFF43F5E),
-                                        fontSize: 13,
+                                  // Arkadaşlık Durumu Butonu
+                                  FilledButton.tonalIcon(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: friendStatus ==
+                                              FriendStatus.friends
+                                          ? const Color(0xFF10B981)
+                                              .withValues(alpha: 0.16)
+                                          : (friendStatus ==
+                                                  FriendStatus.incomingPending
+                                              ? const Color(0xFF10B981)
+                                              : Colors.white
+                                                  .withValues(alpha: 0.08)),
+                                      foregroundColor: friendStatus ==
+                                              FriendStatus.friends
+                                          ? const Color(0xFF34D399)
+                                          : Colors.white,
+                                      minimumSize: const Size(0, 38),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 13),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
                                     ),
+                                    onPressed: () {
+                                      if (friendStatus == FriendStatus.none) {
+                                        appState.sendFriendRequest(user.id);
+                                      } else if (friendStatus ==
+                                          FriendStatus.incomingPending) {
+                                        appState.acceptFriendRequest(user.id);
+                                      } else {
+                                        appState.removeOrCancelFriend(user.id);
+                                      }
+                                    },
+                                    icon: Icon(
+                                      friendStatus == FriendStatus.friends
+                                          ? Icons.how_to_reg_rounded
+                                          : (friendStatus ==
+                                                  FriendStatus.outgoingPending
+                                              ? Icons.hourglass_top_rounded
+                                              : Icons.person_add_alt_1_rounded),
+                                      size: 15,
+                                    ),
+                                    label: Text(
+                                      friendStatus == FriendStatus.friends
+                                          ? 'Arkadaşsınız'
+                                          : (friendStatus ==
+                                                  FriendStatus.outgoingPending
+                                              ? 'İstek Gönderildi'
+                                              : (friendStatus ==
+                                                      FriendStatus
+                                                          .incomingPending
+                                                  ? 'İsteği Kabul Et'
+                                                  : 'Arkadaş Ekle')),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ),
+                                  FilledButton.tonalIcon(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: themePreset.accentColor,
+                                      foregroundColor: Colors.white,
+                                      minimumSize: const Size(0, 38),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 14),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    onPressed: () => onStartCollabChat(
+                                      user,
+                                      referenceTrack: pinnedTrack,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.handshake_outlined,
+                                      size: 16,
+                                    ),
+                                    label: const Text(
+                                      'Collab / Mesaj',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ),
+                                  PopupMenuButton<String>(
+                                    icon: const Icon(
+                                      Icons.more_horiz_rounded,
+                                      color: Colors.white54,
+                                    ),
+                                    color: const Color(0xFF161821),
+                                    onSelected: (val) async {
+                                      if (val == 'block') {
+                                        await appState.blockUser(user.id);
+                                        onBackToOwnProfile?.call();
+                                      } else if (val == 'report') {
+                                        await showReportContentDialog(
+                                          context: context,
+                                          appState: appState,
+                                          targetType: 'user',
+                                          targetId: user.id,
+                                          targetSummary: '@${user.username}',
+                                          targetOwnerId: user.id,
+                                        );
+                                      }
+                                    },
+                                    itemBuilder: (_) => const [
+                                      PopupMenuItem(
+                                        value: 'report',
+                                        child: Text(
+                                          'Hesabı Bildir',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 'block',
+                                        child: Text(
+                                          'Kullanıcıyı Engelle',
+                                          style: TextStyle(
+                                            color: Color(0xFFF43F5E),
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
-                              ),
-                            ],
+                              );
+                            },
                           ),
                       ],
                     ),
