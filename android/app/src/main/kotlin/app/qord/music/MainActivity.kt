@@ -1,4 +1,4 @@
-package com.example.myspace_music
+package app.qord.music
 
 import io.flutter.embedding.android.FlutterActivity
 

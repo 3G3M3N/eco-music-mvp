@@ -105,7 +105,7 @@ class _AuthScreenState extends State<AuthScreen> {
         content: const SingleChildScrollView(
           child: Text(
             '1. Telif ve İçerik Sorumluluğu\n'
-            'eco üzerinde paylaşılan tüm ses, video ve görsel içeriklerin telif hakları yükleyen kullanıcıya aittir.\n\n'
+            'Qord üzerinde paylaşılan tüm ses, video ve görsel içeriklerin telif hakları yükleyen kullanıcıya aittir.\n\n'
             '2. Uyar-Kaldır (5651 & DMCA)\n'
             'Telif hakkı ihlali, uygunsuz içerik veya spam bildirimleri moderasyon ekibi tarafından incelenir ve ihlal tespit edilen içerikler yayından kaldırılır.\n\n'
             '3. Topluluk Güvenliği\n'

@@ -25,7 +25,7 @@ class EcoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'eco. — Bağımsız Müzik & İş Birliği',
+      title: 'Qord — Bağımsız Müzik, Cover & İş Birliği',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
       darkTheme: EcoTheme.buildDarkTheme(),

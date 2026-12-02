@@ -140,9 +140,9 @@ Future<void> showSocialShareStudioSheet({
   final themePreset = MyspaceThemePreset.fromId(artist.themeGradient);
   final shareUrl = track.hasExternalLink
       ? track.externalUrl!
-      : 'https://eco.fm/@${artist.username}/${track.id}';
+      : 'https://qord.fm/@${artist.username}/${track.id}';
   final caption =
-      '${track.title} — @${artist.username} (${track.genre}) ${track.tags.join(" ")} #eco\n$shareUrl';
+      '${track.title} — @${artist.username} (${track.genre}) ${track.tags.join(" ")} #Qord\n$shareUrl';
 
   await showModalBottomSheet(
     context: context,
@@ -209,7 +209,7 @@ Future<void> showSocialShareStudioSheet({
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'eco.',
+                          'Qord.',
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w900,
@@ -284,7 +284,7 @@ Future<void> showSocialShareStudioSheet({
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            'eco.fm/@${artist.username}',
+                            'qord.fm/@${artist.username}',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,
@@ -322,7 +322,7 @@ Future<void> showSocialShareStudioSheet({
                     color: const Color(0xFF00F2FE),
                     icon: Icons.music_video_outlined,
                     copyPayload: caption,
-                    toast: 'TikTok video açıklaması ve eco linki kopyalandı!',
+                    toast: 'TikTok video açıklaması ve Qord linki kopyalandı!',
                   ),
                 ),
               ],
@@ -353,7 +353,7 @@ Future<void> showSocialShareStudioSheet({
               label: Text(
                 track.hasExternalLink
                     ? 'Orijinal Video Linkini Kopyala'
-                    : 'eco Paylaşım Linkini Kopyala',
+                    : 'Qord Paylaşım Linkini Kopyala',
                 style: const TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,

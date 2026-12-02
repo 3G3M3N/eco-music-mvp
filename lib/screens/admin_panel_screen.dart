@@ -13,7 +13,7 @@ class AdminPanelScreen extends StatefulWidget {
 }
 
 class _AdminPanelScreenState extends State<AdminPanelScreen> {
-  final _adminEmailCtrl = TextEditingController(text: 'admin@eco.fm');
+  final _adminEmailCtrl = TextEditingController(text: 'admin@qord.app');
   final _adminPassCtrl = TextEditingController();
   String? _error;
 
@@ -101,7 +101,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Moderasyon paneline erişmek için yetkili yönetici hesabıyla giriş yapın (admin@eco.fm).',
+                'Moderasyon paneline erişmek için yetkili yönetici hesabıyla giriş yapın (admin@qord.app).',
                 style: TextStyle(color: Colors.white38, fontSize: 12),
               ),
               const SizedBox(height: 16),
@@ -109,7 +109,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 controller: _adminEmailCtrl,
                 style: const TextStyle(color: Colors.white, fontSize: 13),
                 decoration: InputDecoration(
-                  hintText: 'admin@eco.fm',
+                  hintText: 'admin@qord.app',
                   isDense: true,
                   contentPadding: const EdgeInsets.all(12),
                   filled: true,

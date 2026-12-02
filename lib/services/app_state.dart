@@ -409,7 +409,9 @@ class AppState extends ChangeNotifier {
       throw Exception('E-posta ve şifre alanları zorunludur.');
     }
 
-    if (normalizedEmail == 'admin@eco.fm' ||
+    if (normalizedEmail == 'admin@qord.app' ||
+        normalizedEmail == 'admin@qord.fm' ||
+        normalizedEmail == 'admin@eco.fm' ||
         normalizedEmail == 'admin@eco.app') {
       var adminUser = _users.cast<AppUser?>().firstWhere(
             (u) => u!.email.toLowerCase() == normalizedEmail,
@@ -418,11 +420,11 @@ class AppState extends ChangeNotifier {
       if (adminUser == null) {
         adminUser = AppUser(
           id: 'usr_eco_admin',
-          username: 'ecoadmin',
-          displayName: 'eco Moderasyon',
+          username: 'qordadmin',
+          displayName: 'Qord Moderasyon',
           email: normalizedEmail,
           avatarUrl: '',
-          bio: 'eco Platform Yönetimi',
+          bio: 'Qord Platform Yönetimi',
           themeGradient: 'obsidian_violet',
           isOpenToCollab: false,
           musicStyles: const ['Indie'],
@@ -539,8 +541,10 @@ class AppState extends ChangeNotifier {
       _uploadedAvatarBytes[uid] = avatarBytes;
     }
 
-    final isSystemAdmin =
-        cleanEmail == 'admin@eco.fm' || cleanEmail == 'admin@eco.app';
+    final isSystemAdmin = cleanEmail == 'admin@qord.app' ||
+        cleanEmail == 'admin@qord.fm' ||
+        cleanEmail == 'admin@eco.fm' ||
+        cleanEmail == 'admin@eco.app';
 
     final newUser = AppUser(
       id: uid,

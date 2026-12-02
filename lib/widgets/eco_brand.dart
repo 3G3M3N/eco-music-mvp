@@ -2,30 +2,32 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// eco. Design System: Colors, Surface Tokens & Typography
+/// Qord Design System: Deep Purple (Koyu Mor) Identity, Surface Tokens & Typography
 class EcoColors {
-  static const Color bg = Color(0xFF050507);
-  static const Color surface = Color(0xFF0B0C11);
-  static const Color surfaceElevated = Color(0xFF12141C);
-  static const Color surfaceHover = Color(0xFF181B26);
-  static const Color border = Color(0x14FFFFFF);
-  static const Color borderStrong = Color(0x26FFFFFF);
+  static const Color bg = Color(0xFF06040A);
+  static const Color surface = Color(0xFF0D0A14);
+  static const Color surfaceElevated = Color(0xFF151122);
+  static const Color surfaceHover = Color(0xFF1D1730);
+  static const Color border = Color(0x18C4B5FD);
+  static const Color borderStrong = Color(0x33A855F7);
 
-  static const Color accent = Color(0xFF8B5CF6);
+  // Koyu Mor (Deep Royal Purple) Brand Palette
+  static const Color accentDeep = Color(0xFF5B21B6);
+  static const Color accent = Color(0xFF7C3AED);
   static const Color accentBright = Color(0xFFA855F7);
-  static const Color accentSecondary = Color(0xFF6366F1);
+  static const Color accentSecondary = Color(0xFF6D28D9);
   static const Color emerald = Color(0xFF10B981);
   static const Color rose = Color(0xFFF43F5E);
   static const Color amber = Color(0xFFF59E0B);
 
   static const Color textPrimary = Color(0xFFF8FAFC);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF64748B);
+  static const Color textSecondary = Color(0xFFA59EB8);
+  static const Color textMuted = Color(0xFF6F6885);
 
   static const LinearGradient brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [accentBright, accentSecondary],
+    colors: [accentBright, accentDeep],
   );
 }
 
@@ -78,7 +80,7 @@ class EcoTheme {
   }
 }
 
-/// Custom Vector "eco." Brand Mark (Acoustic Echo Rings)
+/// Custom Vector "Qord" Brand Mark (Deep Purple Concentric Acoustic Q Monogram)
 class EcoLogoMark extends StatelessWidget {
   final double size;
   final bool showGlow;
@@ -95,85 +97,94 @@ class EcoLogoMark extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: const Color(0xFF0E1018),
+        gradient: const RadialGradient(
+          colors: [Color(0xFF26124A), Color(0xFF0A0614)],
+          radius: 0.9,
+        ),
         borderRadius: BorderRadius.circular(size * 0.28),
         border: Border.all(
-          color: EcoColors.accentBright.withValues(alpha: 0.45),
+          color: EcoColors.accentBright.withValues(alpha: 0.55),
           width: 1.1,
         ),
         boxShadow: showGlow
             ? [
                 BoxShadow(
-                  color: EcoColors.accent.withValues(alpha: 0.35),
-                  blurRadius: size * 0.65,
+                  color: EcoColors.accent.withValues(alpha: 0.45),
+                  blurRadius: size * 0.7,
                   spreadRadius: 0,
                 ),
               ]
             : null,
       ),
       child: CustomPaint(
-        painter: _EcoMarkPainter(),
+        painter: _QordMarkPainter(),
       ),
     );
   }
 }
 
-class _EcoMarkPainter extends CustomPainter {
+class _QordMarkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final outerR = size.width * 0.34;
-    final innerR = size.width * 0.20;
-    final dotR = size.width * 0.085;
+    final center = Offset(size.width * 0.48, size.height * 0.48);
+    final outerR = size.width * 0.31;
+    final innerR = size.width * 0.18;
 
     final grad = const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFFC084FC), Color(0xFF6366F1)],
+      colors: [Color(0xFFC084FC), Color(0xFF6D28D9)],
     ).createShader(Rect.fromCircle(center: center, radius: outerR));
 
-    // Outer acoustic echo arc
+    // Outer acoustic vinyl Q ring
     final outerPaint = Paint()
       ..shader = grad
       ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.075
+      ..strokeWidth = size.width * 0.085
       ..strokeCap = StrokeCap.round;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: outerR),
-      -math.pi * 0.72,
-      math.pi * 1.48,
+      math.pi * 0.36,
+      math.pi * 1.72,
       false,
       outerPaint,
     );
 
-    // Inner bright echo arc
+    // Crisp white inner harmonic arc
     final innerPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.08
+      ..strokeWidth = size.width * 0.07
       ..strokeCap = StrokeCap.round;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: innerR),
-      -math.pi * 0.55,
+      -math.pi * 0.65,
       math.pi * 1.15,
       false,
       innerPaint,
     );
 
-    // Core pulse dot
-    final dotPaint = Paint()
+    // Signature Q diagonal chord tail
+    final tailPaint = Paint()
       ..shader = grad
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, dotR, dotPaint);
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.095
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawLine(
+      Offset(size.width * 0.55, size.height * 0.56),
+      Offset(size.width * 0.80, size.height * 0.81),
+      tailPaint,
+    );
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Complete "eco." Brand Lockup (Custom Vector Mark + Space Grotesk Wordmark)
+/// Complete "Qord." Brand Lockup (Custom Vector Q Mark + Space Grotesk Wordmark)
 class EcoBrandLockup extends StatelessWidget {
   final double markSize;
   final double fontSize;
@@ -193,12 +204,12 @@ class EcoBrandLockup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         EcoLogoMark(size: markSize, showGlow: showGlow),
-        SizedBox(width: markSize * 0.32),
+        SizedBox(width: markSize * 0.30),
         RichText(
           text: TextSpan(
             children: [
               TextSpan(
-                text: 'eco',
+                text: 'Qord',
                 style: GoogleFonts.spaceGrotesk(
                   color: Colors.white,
                   fontSize: fontSize,
