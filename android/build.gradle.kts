@@ -17,13 +17,6 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
-    project.afterEvaluate {
-        if (project.plugins.hasPlugin("com.android.library")) {
-            project.extensions.configure<com.android.build.gradle.LibraryExtension>("android") {
-                compileSdk = 36
-            }
-        }
-    }
 }
 
 tasks.register<Delete>("clean") {
