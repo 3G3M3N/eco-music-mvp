@@ -1,7 +1,10 @@
-# Android Release Signing Keys (Never commit private keystores)
+# Android Release Signing Keys & Local Private Files (Never commit!)
 android/key.properties
+android/build/
 **/*.jks
 **/*.keystore
+**/*.aab
+gmailler_play_store.TXT
 
 # Miscellaneous
 *.class

@@ -9,8 +9,8 @@ Bu klasördeki tüm görseller **Google Play Console** için birebir istenen pik
 - **Paket Adı (Application ID):** `app.qord.music`
 - **Kategori:** `Müzik ve Ses` *(Music & Audio)*
 - **Etiketler:** Müzik, Demo, Cover, İş Birliği, Sosyal, Bağımsız Müzik
-- **Gizlilik Politikası URL'si:** `https://3g3m3n.github.io/eco-music-mvp/privacy.html` *(veya kendi domainin: `https://qord.app/privacy.html`)*
-- **İletişim E-postası:** `egemenazyr123@gmail.com` *(veya `support@qord.app`)*
+- **Gizlilik Politikası URL'si:** `https://3g3m3n.github.io/eco-music-mvp/privacy.html`
+- **İletişim E-postası:** `egemeneyuboglu3@gmail.com`
 
 ---
 

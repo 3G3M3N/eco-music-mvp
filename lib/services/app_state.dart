@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:crypto/crypto.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -50,6 +51,25 @@ class AppState extends ChangeNotifier {
   final List<UserBlock> _blocks = [];
   final List<FriendConnection> _friends = [];
 
+  static const String _adminPasswordSalt = 'qord_v1_admin_salt_2026';
+  static const String _adminPasswordHash =
+      '949b8fc0fe37a1461a6a2a1c58ebd5ba9ba4fbc49f9ef7914a247bac564c8193';
+
+  static String _hashPassword(String salt, String password) {
+    final bytes = utf8.encode('$salt:$password');
+    return sha256.convert(bytes).toString();
+  }
+
+  static String _generateSalt(String seed) {
+    final rnd = math.Random.secure();
+    final nonce = List.generate(12, (_) => rnd.nextInt(256));
+    return sha256
+        .convert(utf8.encode('$seed:${base64UrlEncode(nonce)}'))
+        .toString()
+        .substring(0, 24);
+  }
+
+  // Stored as "salt$sha256hex" — NEVER plaintext!
   final Map<String, String> _credentials = {};
 
   final Map<String, Uint8List> _uploadedCoverBytes = {};
@@ -140,11 +160,16 @@ class AppState extends ChangeNotifier {
     final db = FirebaseFirestore.instance;
 
     try {
-      // Push any locally cached users/tracks/comments up to shared Firestore
+      // Push any locally cached users/tracks/comments up to shared Firestore (never write plaintext passwords)
       for (final u in _users) {
+        if (u.isAdmin) continue;
         final map = u.toMap();
-        final pass = _credentials[u.email.toLowerCase()];
-        if (pass != null) map['password_plain'] = pass;
+        final cred = _credentials[u.email.toLowerCase()];
+        if (cred != null && cred.contains(r'$')) {
+          final parts = cred.split(r'$');
+          map['password_salt'] = parts[0];
+          map['password_hash'] = parts[1];
+        }
         await db.collection(_colUsers).doc(u.id).set(map, SetOptions(merge: true));
       }
       for (final t in _tracks) {
@@ -166,9 +191,15 @@ class AppState extends ChangeNotifier {
           final data = doc.data();
           final user = AppUser.fromMap(data);
           remoteUsers.add(user);
-          if (data['password_plain'] != null) {
+          if (data['password_salt'] != null && data['password_hash'] != null) {
             _credentials[user.email.toLowerCase()] =
-                data['password_plain'].toString();
+                '${data['password_salt']}\$${data['password_hash']}';
+          } else if (data['password_plain'] != null) {
+            // Legacy migration fallback (read-only in memory, hashed on next sign-in)
+            final legacySalt = _generateSalt(user.id);
+            final legacyHash =
+                _hashPassword(legacySalt, data['password_plain'].toString());
+            _credentials[user.email.toLowerCase()] = '$legacySalt\$$legacyHash';
           }
           if (data['avatar_b64'] != null) {
             try {
@@ -413,6 +444,11 @@ class AppState extends ChangeNotifier {
         normalizedEmail == 'admin@qord.fm' ||
         normalizedEmail == 'admin@eco.fm' ||
         normalizedEmail == 'admin@eco.app') {
+      final candidateHash = _hashPassword(_adminPasswordSalt, password);
+      if (candidateHash != _adminPasswordHash) {
+        throw Exception('Yönetici şifresi hatalı.');
+      }
+
       var adminUser = _users.cast<AppUser?>().firstWhere(
             (u) => u!.email.toLowerCase() == normalizedEmail,
             orElse: () => null,
@@ -435,14 +471,6 @@ class AppState extends ChangeNotifier {
           createdAt: DateTime.now(),
         );
         _users.add(adminUser);
-        if (_firebaseAvailable) {
-          try {
-            await FirebaseFirestore.instance
-                .collection(_colUsers)
-                .doc(adminUser.id)
-                .set(adminUser.toMap());
-          } catch (_) {}
-        }
       }
       _currentUser = adminUser;
       await _persistState();
@@ -465,9 +493,14 @@ class AppState extends ChangeNotifier {
           } else {
             _users.add(u);
           }
-          if (data['password_plain'] != null) {
+          if (data['password_salt'] != null && data['password_hash'] != null) {
             _credentials[u.email.toLowerCase()] =
-                data['password_plain'].toString();
+                '${data['password_salt']}\$${data['password_hash']}';
+          } else if (data['password_plain'] != null) {
+            final legacySalt = _generateSalt(u.id);
+            final legacyHash =
+                _hashPassword(legacySalt, data['password_plain'].toString());
+            _credentials[u.email.toLowerCase()] = '$legacySalt\$$legacyHash';
           }
         }
       } catch (_) {}
@@ -489,9 +522,17 @@ class AppState extends ChangeNotifier {
           'Bu hesap kullanım koşulları ihlali nedeniyle askıya alınmıştır.');
     }
 
-    final savedPass = _credentials[existing.email.toLowerCase()];
-    if (savedPass != null && savedPass != password) {
-      throw Exception('Girdiğiniz şifre hatalı.');
+    final savedCred = _credentials[existing.email.toLowerCase()];
+    if (savedCred != null) {
+      if (savedCred.contains(r'$')) {
+        final parts = savedCred.split(r'$');
+        final expectedHash = _hashPassword(parts[0], password);
+        if (expectedHash != parts[1]) {
+          throw Exception('Girdiğiniz şifre hatalı.');
+        }
+      } else if (savedCred != password) {
+        throw Exception('Girdiğiniz şifre hatalı.');
+      }
     }
 
     _currentUser = existing;
@@ -519,9 +560,16 @@ class AppState extends ChangeNotifier {
     final cleanUsername =
         username.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9_.]'), '');
 
-    if (cleanUsername.isEmpty || cleanEmail.isEmpty || password.length < 4) {
+    if (cleanUsername.isEmpty || cleanEmail.isEmpty || password.length < 6) {
       throw Exception(
-          'Geçerli bir kullanıcı adı, e-posta ve en az 4 karakterli şifre girin.');
+          'Geçerli bir kullanıcı adı, e-posta ve en az 6 karakterli şifre girin.');
+    }
+
+    if (cleanEmail == 'admin@qord.app' ||
+        cleanEmail == 'admin@qord.fm' ||
+        cleanEmail == 'admin@eco.fm' ||
+        cleanEmail == 'admin@eco.app') {
+      throw Exception('Bu e-posta adresi sistem yönetimine ayrılmıştır.');
     }
 
     final duplicate = _users.any(
@@ -541,10 +589,8 @@ class AppState extends ChangeNotifier {
       _uploadedAvatarBytes[uid] = avatarBytes;
     }
 
-    final isSystemAdmin = cleanEmail == 'admin@qord.app' ||
-        cleanEmail == 'admin@qord.fm' ||
-        cleanEmail == 'admin@eco.fm' ||
-        cleanEmail == 'admin@eco.app';
+    final salt = _generateSalt(uid);
+    final passHash = _hashPassword(salt, password);
 
     final newUser = AppUser(
       id: uid,
@@ -559,19 +605,20 @@ class AppState extends ChangeNotifier {
       musicStyles: musicStyles.isEmpty ? const ['Indie'] : musicStyles,
       roles: roles,
       followerCount: 0,
-      role: isSystemAdmin ? 'admin' : 'user',
+      role: 'user',
       termsAcceptedAt: now,
       createdAt: now,
     );
 
     _users.add(newUser);
-    _credentials[cleanEmail] = password;
+    _credentials[cleanEmail] = '$salt\$$passHash';
     _currentUser = newUser;
 
     if (_firebaseAvailable) {
       try {
         final userMap = newUser.toMap();
-        userMap['password_plain'] = password;
+        userMap['password_salt'] = salt;
+        userMap['password_hash'] = passHash;
         if (avatarBytes != null && avatarBytes.lengthInBytes < 500000) {
           userMap['avatar_b64'] = base64Encode(avatarBytes);
         }
@@ -908,6 +955,15 @@ class AppState extends ChangeNotifier {
         (externalUrl != null && externalUrl.trim().isNotEmpty)
             ? externalUrl.trim()
             : null;
+    if (cleanExternalUrl != null) {
+      final parsed = Uri.tryParse(cleanExternalUrl);
+      if (parsed == null ||
+          (parsed.scheme != 'https' && parsed.scheme != 'http') ||
+          parsed.host.isEmpty) {
+        throw Exception(
+            'Lütfen yalnızca geçerli bir https:// YouTube, TikTok veya Instagram bağlantısı girin.');
+      }
+    }
     final detectedPlatform = Track.detectSocialPlatform(cleanExternalUrl);
     final ytThumb = Track.extractYoutubeThumbnail(cleanExternalUrl);
 

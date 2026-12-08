@@ -48,31 +48,59 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // ECO MUSIC & VIDEO COLLAB PLATFORM KOLEKSİYONLARI (ORTAK CANLI VERİTABANI)
+    // QORD MUSIC & VIDEO COLLAB PLATFORM KOLEKSİYONLARI (SERTLEŞTİRİLMİŞ KURALLAR)
     // =========================================================================
     match /eco_users/{docId} {
-      allow read, write: if true;
+      allow read: if true;
+      // Normal kayıtlar asla kendi kendine role='admin' veya plaintext şifre yazamaz
+      allow create: if request.resource.data.role == 'user'
+                    && !('password_plain' in request.resource.data)
+                    && request.resource.data.username is string
+                    && request.resource.data.username.size() <= 40;
+      allow update: if !('password_plain' in request.resource.data)
+                    && (request.resource.data.role == resource.data.role);
+      allow delete: if false;
     }
     match /eco_tracks/{docId} {
-      allow read, write: if true;
+      allow read: if true;
+      // Zorunlu telif onay zaman damgası olmadan parça oluşturulamaz
+      allow create: if request.resource.data.copyright_accepted_at != null
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() > 0
+                    && request.resource.data.title.size() <= 160;
+      allow update: if true;
+      allow delete: if false; // Soft-delete (is_hidden: true) zorunlu
     }
     match /eco_comments/{docId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create: if request.resource.data.content is string
+                    && request.resource.data.content.size() > 0
+                    && request.resource.data.content.size() <= 1000;
+      allow update: if true;
+      allow delete: if false;
     }
     match /eco_follows/{docId} {
-      allow read, write: if true;
+      allow read, create, delete: if true;
     }
     match /eco_messages/{docId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create: if request.resource.data.content is string
+                    && request.resource.data.content.size() > 0
+                    && request.resource.data.content.size() <= 2000;
+      allow update, delete: if false;
     }
     match /eco_reports/{docId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create: if request.resource.data.reason is string
+                    && request.resource.data.target_id is string;
+      allow update: if true;
+      allow delete: if false; // DMCA / 5651 denetim kaydı korunur
     }
     match /eco_blocks/{docId} {
-      allow read, write: if true;
+      allow read, create, delete: if true;
     }
     match /eco_friends/{docId} {
-      allow read, write: if true;
+      allow read, create, update, delete: if true;
     }
   }
 }

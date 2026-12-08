@@ -8,46 +8,62 @@
     body {
       margin: 0;
       padding: 40px 20px;
-      background: #06040A;
+      background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.22), #07040F 55%);
+      background-color: #07040F;
       color: #E2E8F0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.65;
+      line-height: 1.7;
     }
     .container {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
-      background: #0D0A14;
-      border: 1px solid rgba(168, 85, 247, 0.25);
-      border-radius: 18px;
+      background: #100A1F;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 20px;
       padding: 36px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
-    h1 { color: #FFFFFF; margin-top: 0; letter-spacing: -0.5px; }
+    h1 { color: #FFFFFF; margin-top: 0; letter-spacing: -0.6px; font-size: 28px; }
     h1 span { color: #A855F7; }
-    h2 { color: #C084FC; margin-top: 28px; font-size: 18px; }
+    h2 { color: #D8B4FE; margin-top: 28px; font-size: 17px; }
     p, li { color: #CBD5E1; font-size: 15px; }
+    a { color: #C084FC; text-decoration: none; }
+    a:hover { text-decoration: underline; }
     .meta { color: #94A3B8; font-size: 13px; margin-bottom: 24px; }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>Qord<span>.</span> Gizlilik Politikası ve Kullanım Koşulları</h1>
-    <div class="meta">Son Güncelleme: Aralık 2026 • İletişim: support@qord.app</div>
+    <div class="meta">Son Güncelleme: Aralık 2026 • Veri Sorumlusu & İletişim: <a href="mailto:egemeneyuboglu3@gmail.com">egemeneyuboglu3@gmail.com</a></div>
 
-    <h2>1. Toplanan Veriler</h2>
-    <p>Qord, bağımsız müzisyenlerin demo, cover, video ve ses kayıtlarını paylaşmasını ve iş birliği (collab) yapmasını sağlayan bir sosyal müzik platformudur. Hesap oluştururken yalnızca kullanıcı adınız, görünen adınız, e-posta adresiniz, isteğe bağlı profil fotoğrafınız ve seçtiğiniz müzik tarzı/rol bilgileri işlenir.</p>
+    <h2>1. Toplanan Veriler ve Kullanım Amacı</h2>
+    <p>Qord, bağımsız müzisyenlerin demo, cover, video ve ses kayıtlarını paylaşmasını ve iş birliği (collab) yapmasını sağlayan bir sosyal müzik platformudur. Uygulama deneyimini sunmak amacıyla yalnızca şu veriler işlenir:</p>
+    <ul>
+      <li><strong>Hesap Bilgileri:</strong> Kullanıcı adı, görünen sanatçı adı, e-posta adresi, tuzlanmış SHA-256 özetlenmiş parola bilgisi (parolalar asla düz metin olarak saklanmaz).</li>
+      <li><strong>Profil ve İçerik:</strong> İsteğe bağlı profil fotoğrafı, biyografi, müzik tarzı ve rol etiketleri, paylaştığınız ses/video kayıtları veya bağlantıları, saniye bazlı yorumlar ve iş birliği mesajları.</li>
+      <li><strong>Yasal Uyumluluk Kayıtları:</strong> İçerik yükleme sırasında onaylanan telif hakkı beyanının zaman damgası (timestamp) ve şikayet (report) kayıtları.</li>
+    </ul>
 
     <h2>2. Kullanıcı Üretimi İçerik (UGC) ve Telif Hakları (DMCA / 5651)</h2>
     <ul>
-      <li>Platforma yüklenen her ses, video, bağlantı ve görsel içeriğin telif ve yayın hakları yükleyen kullanıcıya aittir.</li>
-      <li>Her içerik paylaşımında kullanıcının telif beyanı onay zaman damgası (timestamp) ve kullanıcı kimliği ile kayıt altına alınır.</li>
-      <li>5651 sayılı Kanun ve DMCA kapsamında yapılan "İçeriği Bildir" başvuruları moderasyon ekibi tarafından incelenir; ihlal tespit edilen içerikler yayından kaldırılır ve ilgili hesaplar askıya alınabilir.</li>
+      <li>Platforma yüklenen her ses, video, bağlantı ve görsel içeriğin tüm telif ve yayın hakları sorumluluğu yükleyen kullanıcıya aittir.</li>
+      <li>5651 sayılı Kanun ve DMCA kapsamında yapılan "İçeriği Bildir" başvuruları moderasyon ekibi tarafından incelenir; telif hakkı ihlali, spam veya uygunsuz içerik tespit edilmesi halinde ilgili içerik yayından kaldırılır ve ilgili hesap askıya alınabilir.</li>
+      <li>Telif ihlali bildirimleriniz için uygulama içi "İçeriği Bildir" butonunu veya <a href="mailto:egemeneyuboglu3@gmail.com">egemeneyuboglu3@gmail.com</a> adresini kullanabilirsiniz.</li>
     </ul>
 
     <h2>3. Topluluk Güvenliği ve Engelleme</h2>
     <p>Kullanıcılar diledikleri içeriği veya hesabı tek tıkla bildirebilir ya da engelleyebilir. Engellenen bir kullanıcının tüm paylaşımları, yorumları ve mesajları anında gizlenir.</p>
 
-    <h2>4. Verilerin Saklanması ve Hesap Silme</h2>
-    <p>Verileriniz güvenli bulut altyapısında (Google Firebase) saklanır. Üçüncü taraflara satılmaz. Hesabınızın ve tüm verilerinizin kalıcı olarak silinmesi için uygulama içi destekten veya <strong>support@qord.app</strong> adresinden talep oluşturabilirsiniz.</p>
+    <h2>4. Veri Güvenliği, Üçüncü Taraflar ve Hesap Silme</h2>
+    <p>Verileriniz Google Firebase bulut altyapısında aktarım sırasında şifreli (HTTPS/TLS) olarak saklanır ve reklam veya ticari amaçla üçüncü taraflara satılmaz. Hesabınızın ve hesabınızla ilişkili tüm verilerin kalıcı olarak silinmesini talep etmek için kayıtlı e-posta adresinizden <a href="mailto:egemeneyuboglu3@gmail.com">egemeneyuboglu3@gmail.com</a> adresine <strong>"Qord Hesap Silme Talebi"</strong> başlığıyla e-posta gönderebilirsiniz; talepler en geç 7 iş günü içinde işleme alınır.</p>
+
+    <h2>5. Çocukların Gizliliği</h2>
+    <p>Qord, 13 yaşından küçük çocuklara yönelik değildir ve bilerek 13 yaş altı bireylerden kişisel veri toplamaz.</p>
+
+    <h2>6. İletişim</h2>
+    <p>Gizlilik politikası, veri silme talepleri, telif hakları (DMCA / 5651) veya teknik destek için bizimle her zaman iletişime geçebilirsiniz:<br />
+    <strong>E-posta:</strong> <a href="mailto:egemeneyuboglu3@gmail.com">egemeneyuboglu3@gmail.com</a></p>
   </div>
 </body>
 </html>

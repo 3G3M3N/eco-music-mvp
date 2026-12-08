@@ -26,10 +26,14 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
   Future<void> _loginAsAdmin() async {
     setState(() => _error = null);
+    if (_adminPassCtrl.text.trim().isEmpty) {
+      setState(() => _error = 'Lütfen yönetici şifresini girin.');
+      return;
+    }
     try {
       await widget.appState.signInWithEmail(
         email: _adminEmailCtrl.text,
-        password: _adminPassCtrl.text.isEmpty ? 'admin' : _adminPassCtrl.text,
+        password: _adminPassCtrl.text,
       );
       if (widget.appState.currentUser?.isAdmin != true) {
         setState(() => _error = 'Bu hesap yönetici (role: "admin") yetkisine sahip değil.');

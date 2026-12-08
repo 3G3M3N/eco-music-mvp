@@ -15,8 +15,19 @@ class SocialVideoEmbedPlayer extends StatelessWidget {
     this.platform,
   });
 
+  static final RegExp _safeIdRegex = RegExp(r'^[a-zA-Z0-9_-]{4,32}$');
+
+  static bool isSafeExternalUrl(String? rawUrl) {
+    if (rawUrl == null || rawUrl.trim().isEmpty) return false;
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null) return false;
+    return (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
+  }
+
   static String? resolveEmbedUrl(String rawUrl) {
     final clean = rawUrl.trim();
+    if (!isSafeExternalUrl(clean)) return null;
     final uri = Uri.tryParse(clean);
     if (uri == null) return null;
 
@@ -37,7 +48,7 @@ class SocialVideoEmbedPlayer extends StatelessWidget {
           videoId = uri.pathSegments[1];
         }
       }
-      if (videoId != null && videoId.isNotEmpty) {
+      if (videoId != null && _safeIdRegex.hasMatch(videoId)) {
         return 'https://www.youtube.com/embed/$videoId?autoplay=1&rel=0&modestbranding=1&playsinline=1';
       }
     }
@@ -47,7 +58,9 @@ class SocialVideoEmbedPlayer extends StatelessWidget {
       final idx = uri.pathSegments.indexOf('video');
       if (idx != -1 && idx + 1 < uri.pathSegments.length) {
         final videoId = uri.pathSegments[idx + 1];
-        return 'https://www.tiktok.com/embed/v2/$videoId';
+        if (RegExp(r'^[0-9]{6,26}$').hasMatch(videoId)) {
+          return 'https://www.tiktok.com/embed/v2/$videoId';
+        }
       }
     }
 
@@ -57,7 +70,7 @@ class SocialVideoEmbedPlayer extends StatelessWidget {
         final seg = uri.pathSegments[i];
         if (seg == 'reel' || seg == 'reels' || seg == 'p' || seg == 'tv') {
           final code = uri.pathSegments[i + 1];
-          if (code.isNotEmpty) {
+          if (_safeIdRegex.hasMatch(code)) {
             return 'https://www.instagram.com/p/$code/embed';
           }
         }

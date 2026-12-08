@@ -121,10 +121,33 @@ void main() {
       reason: 'Telif Hakkı İhlali (DMCA/5651)',
     );
 
+    // 5.5 Güvenlik testleri: javascript: XSS URL reddedilmeli ve yanlış admin şifresi engellenmeli
+    expect(
+      () => appState.uploadTrack(
+        title: 'XSS Test',
+        description: 'test',
+        genre: 'Cover',
+        tags: ['#cover'],
+        durationSec: 30,
+        copyrightAccepted: true,
+        mediaType: 'social_link',
+        externalUrl: 'javascript:alert(1)',
+      ),
+      throwsException,
+    );
+
     await appState.signOut();
+    expect(
+      () => appState.signInWithEmail(
+        email: 'admin@qord.app',
+        password: 'wrong-password',
+      ),
+      throwsException,
+    );
+
     await appState.signInWithEmail(
-      email: 'admin@eco.fm',
-      password: 'admin',
+      email: 'admin@qord.app',
+      password: 'QordAdmin#2026!',
     );
     expect(appState.currentUser!.isAdmin, isTrue);
 
