@@ -1,4 +1,4 @@
-package app.qord.music
+package com.futivostudio.qord
 
 import io.flutter.embedding.android.FlutterActivity
 

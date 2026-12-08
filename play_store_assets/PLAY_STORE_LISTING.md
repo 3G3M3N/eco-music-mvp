@@ -6,7 +6,7 @@ Bu klasördeki tüm görseller **Google Play Console** için birebir istenen pik
 
 ## 1. Uygulama Kimliği (Play Console)
 - **Uygulama Adı (App Name):** `Qord` *(veya `Qord: Demo, Cover & Collab`)*
-- **Paket Adı (Application ID):** `app.qord.music`
+- **Paket Adı (Application ID):** `com.futivostudio.qord`
 - **Kategori:** `Müzik ve Ses` *(Music & Audio)*
 - **Etiketler:** Müzik, Demo, Cover, İş Birliği, Sosyal, Bağımsız Müzik
 - **Gizlilik Politikası URL'si:** `https://3g3m3n.github.io/eco-music-mvp/privacy.html`
