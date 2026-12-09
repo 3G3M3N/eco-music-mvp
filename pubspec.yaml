@@ -1,7 +1,7 @@
-name: myspace_music
-description: "Qord - Bağımsız Müzik, Cover, Video/Demo Paylaşım ve İş Birliği Platformu"
+﻿name: myspace_music
+description: "Qord - BaÄŸÄ±msÄ±z MÃ¼zik, Cover, Video/Demo PaylaÅŸÄ±m ve Ä°ÅŸ BirliÄŸi Platformu"
 publish_to: 'none'
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.12.0

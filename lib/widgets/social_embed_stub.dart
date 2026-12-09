@@ -49,12 +49,9 @@ class _NativeInAppVideoEmbedState extends State<_NativeInAppVideoEmbed> {
     if (!isMobile) return;
 
     try {
-      final isYoutube = widget.embedUrl.contains('youtube.com');
-      final baseUrl = isYoutube
-          ? 'https://www.youtube.com'
-          : (widget.embedUrl.contains('tiktok.com')
-              ? 'https://www.tiktok.com'
-              : 'https://www.instagram.com');
+      // YouTube 152-4/153 hatasi: baseUrl youtube.com olursa embed reddedilir.
+      // Gercek ve kendi sitemizin https origin'i gonderilmeli.
+      const baseUrl = 'https://3g3m3n.github.io/eco-music-mvp/';
 
       final html = '''
 <!DOCTYPE html>

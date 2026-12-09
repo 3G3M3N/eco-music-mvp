@@ -49,7 +49,7 @@ class SocialVideoEmbedPlayer extends StatelessWidget {
         }
       }
       if (videoId != null && _safeIdRegex.hasMatch(videoId)) {
-        return 'https://www.youtube.com/embed/$videoId?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+        return 'https://www.youtube.com/embed/$videoId?autoplay=1&rel=0&modestbranding=1&playsinline=1&origin=https://3g3m3n.github.io&enablejsapi=0';
       }
     }
 
