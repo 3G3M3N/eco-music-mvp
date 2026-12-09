@@ -92,12 +92,13 @@ void main() {
     await appState.sendFriendRequest(user1.id);
     expect(appState.friendStatusWith(user1.id), FriendStatus.outgoingPending);
 
-    // Kaan giriş yapar, gelen isteği görür ve kabul eder
+    // Kaan giriş yapar, gelen isteği görür ve kabul eder -> OTOMATİK KARŞILIKLI TAKİP de oluşmalı!
     await appState.signOut();
     await appState.signInWithEmail(email: 'kaan@eco.fm', password: 'password123');
     expect(appState.pendingFriendRequestCount, 1);
     await appState.acceptFriendRequest(user2.id);
     expect(appState.friendStatusWith(user2.id), FriendStatus.friends);
+    expect(appState.isFollowing(user2.id), isTrue); // Kaan da otomatik Selin'i takip ediyor!
     expect(appState.activeConversationPartners.any((u) => u.id == user2.id), isTrue);
 
     // Selin hesabına geri dönüp yorum + rapor testine devam et

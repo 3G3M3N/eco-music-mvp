@@ -745,6 +745,81 @@ class AppState extends ChangeNotifier {
         .length;
   }
 
+  /// Tek yönlü takip ilişkisini yoksa oluşturur (arkadaşlık <-> karşılıklı takip senkronizasyonu için)
+  Future<bool> _ensureFollowOneWay(String followerId, String followingId) async {
+    if (followerId == followingId) return false;
+    final already = _follows.any(
+      (f) => f.followerId == followerId && f.followingId == followingId,
+    );
+    if (already) return false;
+
+    final target = getUserById(followingId);
+    if (target == null) return false;
+
+    final earnedEarlyBadge = target.followerCount < 100;
+    final relation = FollowRelation(
+      followerId: followerId,
+      followingId: followingId,
+      isEarlySupporter: earnedEarlyBadge,
+      createdAt: DateTime.now(),
+    );
+    _follows.add(relation);
+    final updatedTarget = target.copyWith(
+      followerCount: target.followerCount + 1,
+    );
+    _updateUserInList(updatedTarget);
+
+    if (_firebaseAvailable) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(_colFollows)
+            .doc('${followerId}_$followingId')
+            .set(relation.toMap());
+        await FirebaseFirestore.instance
+            .collection(_colUsers)
+            .doc(updatedTarget.id)
+            .update({'follower_count': updatedTarget.followerCount});
+      } catch (_) {}
+    }
+    return earnedEarlyBadge;
+  }
+
+  /// İki kullanıcı karşılıklı takipleşiyorsa otomatik olarak arkadaş bağlantısını kabul eder
+  Future<void> _ensureAcceptedFriendship(String userA, String userB) async {
+    final pid = FriendConnection.pairId(userA, userB);
+    final idx = _friends.indexWhere((f) => f.id == pid);
+    if (idx >= 0) {
+      if (_friends[idx].isAccepted) return;
+      _friends[idx] = _friends[idx].copyWith(status: 'accepted');
+      if (_firebaseAvailable) {
+        try {
+          await FirebaseFirestore.instance
+              .collection(_colFriends)
+              .doc(pid)
+              .update({'status': 'accepted'});
+        } catch (_) {}
+      }
+      return;
+    }
+
+    final conn = FriendConnection(
+      id: pid,
+      requesterId: userA,
+      receiverId: userB,
+      status: 'accepted',
+      createdAt: DateTime.now(),
+    );
+    _friends.add(conn);
+    if (_firebaseAvailable) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(_colFriends)
+            .doc(pid)
+            .set(conn.toMap());
+      } catch (_) {}
+    }
+  }
+
   Future<bool> toggleFollow(String targetUserId) async {
     final me = _currentUser;
     if (me == null || me.id == targetUserId) return false;
@@ -776,30 +851,14 @@ class AppState extends ChangeNotifier {
         } catch (_) {}
       }
     } else {
-      earnedEarlyBadge = target.followerCount < 100;
-      final relation = FollowRelation(
-        followerId: me.id,
-        followingId: targetUserId,
-        isEarlySupporter: earnedEarlyBadge,
-        createdAt: DateTime.now(),
-      );
-      _follows.add(relation);
-      final updatedTarget = target.copyWith(
-        followerCount: target.followerCount + 1,
-      );
-      _updateUserInList(updatedTarget);
+      earnedEarlyBadge = await _ensureFollowOneWay(me.id, targetUserId);
 
-      if (_firebaseAvailable) {
-        try {
-          await FirebaseFirestore.instance
-              .collection(_colFollows)
-              .doc('${me.id}_$targetUserId')
-              .set(relation.toMap());
-          await FirebaseFirestore.instance
-              .collection(_colUsers)
-              .doc(updatedTarget.id)
-              .update({'follower_count': updatedTarget.followerCount});
-        } catch (_) {}
+      // Karşılıklı takip kontrolü: Karşı taraf da bizi takip ediyorsa OTOMATİK ARKADAŞ ol!
+      final targetFollowsMe = _follows.any(
+        (f) => f.followerId == targetUserId && f.followingId == me.id,
+      );
+      if (targetFollowsMe) {
+        await _ensureAcceptedFriendship(me.id, targetUserId);
       }
     }
 
@@ -1196,15 +1255,29 @@ class AppState extends ChangeNotifier {
     final me = _currentUser;
     if (me == null || me.id == targetUserId) return;
 
+    // Arkadaşlık isteği gönderirken otomatik olarak o kişiyi takip et
+    await _ensureFollowOneWay(me.id, targetUserId);
+
     final pid = FriendConnection.pairId(me.id, targetUserId);
     final idx = _friends.indexWhere((f) => f.id == pid);
 
     if (idx >= 0) {
       final existing = _friends[idx];
-      // If the other person already sent us a request, accept immediately!
+      // Karşı taraf zaten istek gönderdiyse anında kabul et + karşılıklı takibi tamamla
       if (existing.isPending && existing.receiverId == me.id) {
         await acceptFriendRequest(targetUserId);
       }
+      return;
+    }
+
+    // Karşı taraf bizi zaten takip ediyorsa direkt karşılıklı takip & arkadaş ol!
+    final targetFollowsMe = _follows.any(
+      (f) => f.followerId == targetUserId && f.followingId == me.id,
+    );
+    if (targetFollowsMe) {
+      await _ensureAcceptedFriendship(me.id, targetUserId);
+      await _persistState();
+      notifyListeners();
       return;
     }
 
@@ -1239,6 +1312,10 @@ class AppState extends ChangeNotifier {
 
     final updated = _friends[idx].copyWith(status: 'accepted');
     _friends[idx] = updated;
+
+    // Arkadaşlık kabul edildiğinde karşılıklı takipleşmeyi otomatik sağla
+    await _ensureFollowOneWay(me.id, requesterId);
+    await _ensureFollowOneWay(requesterId, me.id);
 
     if (_firebaseAvailable) {
       try {

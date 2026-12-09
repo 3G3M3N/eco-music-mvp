@@ -116,118 +116,106 @@ class _MainShellState extends State<MainShell> {
 
         return Scaffold(
           backgroundColor: EcoColors.bg,
-          appBar: PreferredSize(
-            preferredSize: const Size.fromHeight(54),
-            child: Container(
-              height: 54,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFF140929),
-                    EcoColors.bg.withValues(alpha: 0.96),
-                  ],
-                ),
-                border: const Border(
-                  bottom: BorderSide(color: EcoColors.border),
-                ),
-              ),
-              child: SafeArea(
-                bottom: false,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 720),
-                    child: Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => setState(() => _selectedIndex = 0),
-                          child: const EcoBrandLockup(
-                            markSize: 28,
-                            fontSize: 21,
-                            showGlow: true,
-                          ),
-                        ),
-                        const Spacer(),
-                        if (me.isAdmin)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 10),
-                            child: TextButton.icon(
-                              style: TextButton.styleFrom(
-                                foregroundColor: const Color(0xFFFBBF24),
-                                visualDensity: VisualDensity.compact,
-                              ),
-                              onPressed: _openStandaloneAdminConsole,
-                              icon: const Icon(Icons.shield_outlined, size: 15),
-                              label: const Text(
-                                'Moderasyon',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        IconButton(
-                          tooltip: 'Müzisyen Ara & Arkadaş Ekle',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => setState(() => _selectedIndex = 2),
-                          icon: Badge(
-                            isLabelVisible: pendingRequests > 0,
-                            backgroundColor: EcoColors.rose,
-                            label: Text(
-                              '$pendingRequests',
-                              style: const TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.search_rounded,
-                              color: EcoColors.accentLavender,
-                              size: 21,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _viewedProfileUserId = me.id;
-                              _selectedIndex = 3;
-                            });
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(1.5),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: _selectedIndex == 3
-                                    ? EcoColors.accentBright
-                                    : EcoColors.borderStrong,
-                                width: 1.6,
-                              ),
-                              boxShadow: _selectedIndex == 3
-                                  ? [
-                                      BoxShadow(
-                                        color: EcoColors.accent
-                                            .withValues(alpha: 0.45),
-                                        blurRadius: 8,
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            child: UserAvatar(
-                              user: me,
-                              appState: widget.appState,
-                              radius: 14,
-                            ),
-                          ),
-                        ),
-                      ],
+          appBar: AppBar(
+            toolbarHeight: 54,
+            automaticallyImplyLeading: false,
+            backgroundColor: const Color(0xFF100822),
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            titleSpacing: 18,
+            shape: const Border(
+              bottom: BorderSide(color: EcoColors.border),
+            ),
+            title: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => setState(() => _selectedIndex = 0),
+                      child: const EcoBrandLockup(
+                        markSize: 28,
+                        fontSize: 21,
+                        showGlow: true,
+                      ),
                     ),
-                  ),
+                    const Spacer(),
+                    if (me.isAdmin)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                            foregroundColor: const Color(0xFFFBBF24),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onPressed: _openStandaloneAdminConsole,
+                          icon: const Icon(Icons.shield_outlined, size: 15),
+                          label: const Text(
+                            'Moderasyon',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    IconButton(
+                      tooltip: 'Müzisyen Ara & Arkadaş Ekle',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => setState(() => _selectedIndex = 2),
+                      icon: Badge(
+                        isLabelVisible: pendingRequests > 0,
+                        backgroundColor: EcoColors.rose,
+                        label: Text(
+                          '$pendingRequests',
+                          style: const TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.search_rounded,
+                          color: EcoColors.accentLavender,
+                          size: 21,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _viewedProfileUserId = me.id;
+                          _selectedIndex = 3;
+                        });
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(1.5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: _selectedIndex == 3
+                                ? EcoColors.accentBright
+                                : EcoColors.borderStrong,
+                            width: 1.6,
+                          ),
+                          boxShadow: _selectedIndex == 3
+                              ? [
+                                  BoxShadow(
+                                    color: EcoColors.accent
+                                        .withValues(alpha: 0.45),
+                                    blurRadius: 8,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: UserAvatar(
+                          user: me,
+                          appState: widget.appState,
+                          radius: 14,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -240,8 +228,9 @@ class _MainShellState extends State<MainShell> {
               ],
             ),
           ),
+          // SafeArea wraps INSIDE background container and OUTSIDE fixed 58px height
+          // so Android 3-button navigation bar NEVER covers or overlaps the bottom tabs!
           bottomNavigationBar: Container(
-            height: 56,
             decoration: BoxDecoration(
               color: const Color(0xFF0C071A),
               border: const Border(top: BorderSide(color: EcoColors.border)),
@@ -255,40 +244,43 @@ class _MainShellState extends State<MainShell> {
             ),
             child: SafeArea(
               top: false,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 500),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildSlimNavItem(
-                        index: 0,
-                        iconType: QordIconType.feed,
-                        label: 'Akış',
-                      ),
-                      _buildSlimNavItem(
-                        index: 1,
-                        iconType: QordIconType.upload,
-                        label: 'Paylaş',
-                      ),
-                      _buildSlimNavItem(
-                        index: 2,
-                        iconType: QordIconType.social,
-                        label: 'Sosyal',
-                        badgeCount: pendingRequests,
-                      ),
-                      _buildSlimNavItem(
-                        index: 3,
-                        iconType: QordIconType.profile,
-                        label: 'Profil',
-                        onTapOverride: () {
-                          setState(() {
-                            _viewedProfileUserId = me.id;
-                            _selectedIndex = 3;
-                          });
-                        },
-                      ),
-                    ],
+              child: SizedBox(
+                height: 58,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 500),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _buildSlimNavItem(
+                          index: 0,
+                          iconType: QordIconType.feed,
+                          label: 'Akış',
+                        ),
+                        _buildSlimNavItem(
+                          index: 1,
+                          iconType: QordIconType.upload,
+                          label: 'Paylaş',
+                        ),
+                        _buildSlimNavItem(
+                          index: 2,
+                          iconType: QordIconType.social,
+                          label: 'Sosyal',
+                          badgeCount: pendingRequests,
+                        ),
+                        _buildSlimNavItem(
+                          index: 3,
+                          iconType: QordIconType.profile,
+                          label: 'Profil',
+                          onTapOverride: () {
+                            setState(() {
+                              _viewedProfileUserId = me.id;
+                              _selectedIndex = 3;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
