@@ -7,7 +7,6 @@ import 'screens/messages_screen.dart';
 import 'screens/myspace_profile_screen.dart';
 import 'screens/upload_screen.dart';
 import 'services/app_state.dart';
-import 'services/audio_engine.dart';
 import 'widgets/eco_brand.dart';
 import 'widgets/report_dialog.dart';
 
@@ -221,12 +220,7 @@ class _MainShellState extends State<MainShell> {
             ),
           ),
           body: QordAmbientBackdrop(
-            child: Column(
-              children: [
-                Expanded(child: pages[_selectedIndex]),
-                _buildSlimMiniPlayerBar(),
-              ],
-            ),
+            child: pages[_selectedIndex],
           ),
           // SafeArea wraps INSIDE background container and OUTSIDE fixed 58px height
           // so Android 3-button navigation bar NEVER covers or overlaps the bottom tabs!
@@ -354,89 +348,6 @@ class _MainShellState extends State<MainShell> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildSlimMiniPlayerBar() {
-    return ListenableBuilder(
-      listenable: widget.appState.audioEngine,
-      builder: (context, _) {
-        final audio = widget.appState.audioEngine;
-        final activeTrack = widget.appState.getTrackById(audio.activeTrackId);
-        if (activeTrack == null || activeTrack.hasExternalLink) {
-          return const SizedBox.shrink();
-        }
-
-        final artist = widget.appState.getUserById(activeTrack.userId);
-        final progress = audio.progressForTrack(activeTrack);
-
-        return Container(
-          height: 50,
-          decoration: const BoxDecoration(
-            color: EcoColors.surfaceElevated,
-            border: Border(top: BorderSide(color: EcoColors.borderStrong)),
-          ),
-          child: Column(
-            children: [
-              LinearProgressIndicator(
-                value: progress,
-                minHeight: 2.5,
-                backgroundColor: Colors.transparent,
-                valueColor:
-                    const AlwaysStoppedAnimation(EcoColors.accentBright),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => audio.togglePlay(activeTrack),
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: const BoxDecoration(
-                            gradient: EcoColors.brandGradient,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            audio.isPlaying
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          '${activeTrack.title}  ·  ${artist?.displayName ?? ""}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '${AudioEngine.formatDuration(audio.currentSecondInt)} / ${AudioEngine.formatDuration(activeTrack.durationSec)}',
-                        style: const TextStyle(
-                          color: EcoColors.accentLavender,
-                          fontSize: 11,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }
