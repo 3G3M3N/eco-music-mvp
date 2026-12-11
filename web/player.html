@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>html,body{margin:0;height:100%;background:#07040F;overflow:hidden}#p{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+</head><body><div id="p"></div>
+<script>
+var v=new URLSearchParams(location.search).get('v')||'';
+function post(m){try{if(window.Qord)Qord.postMessage(m)}catch(e){}}
+if(!/^[A-Za-z0-9_-]{4,32}$/.test(v)){post('bad')}else{
+var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}
+function onYouTubeIframeAPIReady(){
+ new YT.Player('p',{videoId:v,width:'100%',height:'100%',
+  playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,origin:location.origin},
+  events:{onReady:function(e){post('ready');try{e.target.playVideo()}catch(x){}},
+          onError:function(e){post('error:'+e.data)}}});
+}
+</script></body></html>
